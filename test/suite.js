@@ -1,7 +1,6 @@
 /* eslint-disable max-len */
 
-const t = require('tap')
-const { resolve } = require('node:path')
+const { test } = require('node:test')
 const examples = require('./fixtures/examples')
 const matchers = require('../lib/matchers')
 const cli = require('..')
@@ -82,16 +81,15 @@ const HANDLERS = {
 }
 
 const runner = (testMatchers, testCases, testHandlers) => async (t) => {
-  t.snapshotFile = resolve(__dirname, `../tap-snapshots/test/suite/${t.name.toLowerCase().replaceAll(' ', '-')}.test.cjs`)
   for (const [matcherName, options] of Object.entries(testMatchers)) {
-    t.test(matcherName, async t => {
+    await t.test(matcherName, async t => {
       for (const { key, value } of options) {
-        t.test(key, async t => {
+        await t.test(key, async t => {
           for (const [testCaseName, testCase] of Object.entries(testCases)) {
-            t.test(testCaseName, async t => {
+            await t.test(testCaseName, async t => {
               for (const [handlerName, handler] of Object.entries(testHandlers)) {
-                t.test(handlerName, async t => {
-                  t.matchSnapshot(handler({ value: testCase(value) }))
+                await t.test(handlerName, t => {
+                  t.assert.snapshot(handler({ value: testCase(value) }))
                 })
               }
             })
@@ -102,12 +100,12 @@ const runner = (testMatchers, testCases, testHandlers) => async (t) => {
   }
 }
 
-t.test('cli redact log', runner(STRING_TEST_MATCHRS, TEST_CASES, pick(HANDLERS, 'cliRedactLog')))
-t.test('cli redact', runner(STRING_TEST_MATCHRS, TEST_CASES, pick(HANDLERS, 'cliRedact')))
-t.test('server redact', runner(STRING_TEST_MATCHRS, TEST_CASES, pick(HANDLERS, 'serverRedact')))
-t.test('server redact nonstring', runner(OBJECT_TEST_MATCHERS, pick(TEST_CASES, 'just'), pick(HANDLERS, 'serverRedact')))
-t.test('matcher npm', runner(pick(STRING_TEST_MATCHRS, 'npmSecret'), TEST_CASES, pickMatcherHandlers('npmSecret')))
-t.test('matcher jwt', runner(pick(STRING_TEST_MATCHRS, 'jsonWebToken'), TEST_CASES, pickMatcherHandlers('jsonWebToken')))
-t.test('matcher uuid', runner(pick(STRING_TEST_MATCHRS, 'uuid'), TEST_CASES, pickMatcherHandlers('uuid')))
-t.test('matcher auth', runner(pick(STRING_TEST_MATCHRS, 'authHeaderCore'), TEST_CASES, pickMatcherHandlers('authHeader')))
-t.test('matcher url', runner(pick(STRING_TEST_MATCHRS, 'httpUrlCore'), TEST_CASES, pickMatcherHandlers('http')))
+test('cli redact log', runner(STRING_TEST_MATCHRS, TEST_CASES, pick(HANDLERS, 'cliRedactLog')))
+test('cli redact', runner(STRING_TEST_MATCHRS, TEST_CASES, pick(HANDLERS, 'cliRedact')))
+test('server redact', runner(STRING_TEST_MATCHRS, TEST_CASES, pick(HANDLERS, 'serverRedact')))
+test('server redact nonstring', runner(OBJECT_TEST_MATCHERS, pick(TEST_CASES, 'just'), pick(HANDLERS, 'serverRedact')))
+test('matcher npm', runner(pick(STRING_TEST_MATCHRS, 'npmSecret'), TEST_CASES, pickMatcherHandlers('npmSecret')))
+test('matcher jwt', runner(pick(STRING_TEST_MATCHRS, 'jsonWebToken'), TEST_CASES, pickMatcherHandlers('jsonWebToken')))
+test('matcher uuid', runner(pick(STRING_TEST_MATCHRS, 'uuid'), TEST_CASES, pickMatcherHandlers('uuid')))
+test('matcher auth', runner(pick(STRING_TEST_MATCHRS, 'authHeaderCore'), TEST_CASES, pickMatcherHandlers('authHeader')))
+test('matcher url', runner(pick(STRING_TEST_MATCHRS, 'httpUrlCore'), TEST_CASES, pickMatcherHandlers('http')))

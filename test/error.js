@@ -1,5 +1,6 @@
 const { serializeError } = require('../lib/error')
-const t = require('tap')
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
 
 class CustomError extends Error {
   constructor (message, data) {
@@ -16,11 +17,11 @@ class NoMessageNoStackError extends Error {
   }
 }
 
-t.test('serializeError', async t => {
-  await t.test('native error', async t => {
+test('serializeError', async t => {
+  await t.test('native error', async () => {
     const exampleError = new Error('hello world')
 
-    t.same(
+    assert.deepStrictEqual(
       serializeError(exampleError),
       {
         errorType: 'Error',
@@ -31,12 +32,12 @@ t.test('serializeError', async t => {
     )
   })
 
-  await t.test('attached error (status not statusCode)', async t => {
+  await t.test('attached error (status not statusCode)', async () => {
     const exampleError = new Error('hello world')
     exampleError.code = 'E12345'
     exampleError.status = 404
 
-    t.same(
+    assert.deepStrictEqual(
       serializeError(exampleError),
       {
         errorType: 'Error',
@@ -49,12 +50,12 @@ t.test('serializeError', async t => {
     )
   })
 
-  await t.test('attached error', async t => {
+  await t.test('attached error', async () => {
     const exampleError = new Error('hello world')
     exampleError.code = 'E12345'
     exampleError.statusCode = 404
 
-    t.same(
+    assert.deepStrictEqual(
       serializeError(exampleError),
       {
         errorType: 'Error',
@@ -67,14 +68,14 @@ t.test('serializeError', async t => {
     )
   })
 
-  await t.test('assigned error', async t => {
+  await t.test('assigned error', async () => {
     const exampleError = new Error('hello world')
     Object.assign(exampleError, {
       code: 'E12345',
       statusCode: 404,
     })
 
-    t.same(
+    assert.deepStrictEqual(
       serializeError(exampleError),
       {
         errorType: 'Error',
@@ -87,9 +88,9 @@ t.test('serializeError', async t => {
     )
   })
 
-  await t.test('custom error', async t => {
+  await t.test('custom error', async () => {
     const exampleError = new CustomError('hello world', 'sensitive data')
-    t.same(
+    assert.deepStrictEqual(
       serializeError(exampleError),
       {
         errorType: 'CustomError',
@@ -100,9 +101,9 @@ t.test('serializeError', async t => {
     )
   })
 
-  await t.test('no-message no-stack', async t => {
+  await t.test('no-message no-stack', async () => {
     const exampleError = new NoMessageNoStackError('hello world')
-    t.same(
+    assert.deepStrictEqual(
       serializeError(exampleError),
       {
         errorType: 'NoMessageNoStackError',
@@ -111,21 +112,21 @@ t.test('serializeError', async t => {
     )
   })
 
-  await t.test('undefined', async t => {
+  await t.test('undefined', async () => {
     const results = serializeError(undefined)
-    t.same(results.errorType, 'Error', 'should serialize error')
-    t.same(results.message, 'attempted to serialize a non-error, undefined undefined', 'should serialize message')
+    assert.deepStrictEqual(results.errorType, 'Error', 'should serialize error')
+    assert.deepStrictEqual(results.message, 'attempted to serialize a non-error, undefined undefined', 'should serialize message')
   })
 
-  await t.test('date', async t => {
+  await t.test('date', async () => {
     const results = serializeError(new Date())
-    t.same(results.errorType, 'Error', 'should serialize error')
-    t.same(results.message, 'attempted to serialize a non-error, object Date', 'should serialize message')
+    assert.deepStrictEqual(results.errorType, 'Error', 'should serialize error')
+    assert.deepStrictEqual(results.message, 'attempted to serialize a non-error, object Date', 'should serialize message')
   })
 
-  await t.test('string', async t => {
+  await t.test('string', async () => {
     const results = serializeError('hello world')
-    t.same(results.errorType, 'Error', 'should serialize error')
-    t.same(results.message, 'attempted to serialize a non-error, string String, "hello world"', 'should serialize message')
+    assert.deepStrictEqual(results.errorType, 'Error', 'should serialize error')
+    assert.deepStrictEqual(results.message, 'attempted to serialize a non-error, string String, "hello world"', 'should serialize message')
   })
 })
